@@ -1,0 +1,13 @@
+{
+  "name": "ramais-internos",
+  "version": "1.0.0",
+  "description": "Lista de ramais internos com banco SQLite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "install-deps": "npm install better-sqlite3"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.4.3"
+  }
+}

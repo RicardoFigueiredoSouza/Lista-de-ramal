@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ramais Internos</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0d14;--surface:#111520;--card:#161b28;--card2:#1b2133;
+  --border:#222840;--border2:#2c3550;
+  --accent:#4f8aff;--accent2:#a78bfa;--green:#34d399;--red:#f87171;--yellow:#fbbf24;
+  --text:#dde4f5;--muted:#647090;--muted2:#8892b0;
+}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);min-height:100vh}
+
+/* ─── TOPBAR ─── */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);
+  height:80px;padding:0 1.5rem;position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{display:flex;align-items:center;gap:.6rem;flex-shrink:0}
+.brand-icon{width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.brand h1{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+.brand h1 span{color:var(--accent)}
+.topbar-right{display:flex;align-items:center;gap:.65rem}
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+#search{background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:.84rem;
+  padding:.48rem .85rem .48rem 2.1rem;outline:none;width:200px;transition:border-color .2s,box-shadow .2s}
+#search::placeholder{color:var(--muted)}
+#search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,138,255,.12)}
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.44rem .85rem;
+  border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;
+  cursor:pointer;border:none;transition:all .18s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#6b9fff}
+.btn-outline{background:transparent;color:var(--muted2);border:1px solid var(--border2)}
+.btn-outline:hover{color:var(--text);border-color:var(--accent)}
+.btn-ghost{background:transparent;color:var(--muted2)}
+.btn-ghost:hover{color:var(--red)}
+.btn-danger{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.25)}
+.btn-danger:hover{background:rgba(248,113,113,.2)}
+#admin-bar{display:none;align-items:center;gap:.5rem;padding:.3rem .7rem;
+  border-radius:8px;background:rgba(79,138,255,.1);border:1px solid rgba(79,138,255,.2);
+  font-size:.78rem;color:var(--accent)}
+#admin-bar.show{display:flex}
+#admin-bar strong{font-weight:600}
+
+/* ─── PAGE ─── */
+.page{padding:1.75rem 1.5rem;max-width:1500px;margin:0 auto}
+.stats-row{display:flex;gap:.6rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:.45rem .9rem;font-size:.8rem;color:var(--muted2)}
+.stat strong{color:var(--text);font-weight:600}
+
+/* ─── GRID DE CARDS ─── */
+.grid{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
+
+/* ─── DEPT CARD ─── */
+.dept-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  width:240px;flex:0 0 240px;overflow:hidden;
+  transition:border-color .22s,box-shadow .22s;position:relative}
+.dept-card:hover{border-color:rgba(79,138,255,.4);box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.dept-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  opacity:0;transition:opacity .22s}
+.dept-card:hover::before{opacity:1}
+
+.dept-header{padding:.85rem 1rem .7rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.dept-name{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;color:var(--accent)}
+.dept-count{background:rgba(79,138,255,.12);border:1px solid rgba(79,138,255,.2);
+  border-radius:20px;padding:.1rem .45rem;font-size:.68rem;color:var(--accent);font-weight:600}
+
+/* Botão adicionar ramal no card — só admin */
+.add-to-dept{display:none;width:22px;height:22px;border-radius:6px;border:1px solid var(--border2);
+  background:transparent;color:var(--muted);cursor:pointer;
+  align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.add-to-dept:hover{color:var(--accent);border-color:var(--accent)}
+.is-admin .add-to-dept{display:flex}
+
+.dept-body{padding:.5rem 0}
+
+/* ─── LINHA DE RAMAL ─── */
+.ramal-item{padding:.55rem 1rem;transition:background .15s;position:relative}
+.ramal-item:hover{background:var(--card2)}
+.ramal-top{display:flex;align-items:center;gap:.5rem}
+.ramal-num{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;
+  letter-spacing:1px;color:var(--green);flex-shrink:0}
+.ramal-sep{color:var(--border2);flex-shrink:0}
+.name-btn{background:none;border:none;padding:0;font-family:'DM Sans',sans-serif;
+  font-size:.87rem;font-weight:500;color:var(--text);cursor:pointer;
+  display:flex;align-items:center;gap:.25rem;text-align:left;transition:color .15s;flex:1;min-width:0}
+.name-btn:hover{color:var(--accent2)}
+.name-btn .nbtext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name-btn .chev{flex-shrink:0;transition:transform .22s}
+.name-btn.open .chev{transform:rotate(180deg)}
+.email-wrap{max-height:0;overflow:hidden;opacity:0;
+  transition:max-height .25s ease,opacity .2s,padding .2s}
+.email-wrap.visible{max-height:50px;opacity:1;padding:.3rem 0 .1rem}
+.email-link{display:flex;align-items:center;gap:.3rem;font-size:.74rem;
+  color:var(--accent2);text-decoration:none;word-break:break-all;transition:color .15s}
+.email-link:hover{color:var(--accent);text-decoration:underline}
+
+/* Ações admin por ramal */
+.ramal-actions{position:absolute;right:.6rem;top:50%;transform:translateY(-50%);
+  display:none;gap:.25rem}
+.ramal-item:hover .ramal-actions.show-admin{display:flex}
+.ibt{width:22px;height:22px;border-radius:5px;border:1px solid var(--border2);
+  background:var(--surface);color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s}
+.ibt:hover{color:var(--text);border-color:var(--accent)}
+.ibt.del:hover{color:var(--red);border-color:rgba(248,113,113,.4)}
+.has-email .name-btn .nbtext{max-width:calc(100% - 80px)}
+
+/* ─── VAZIO ─── */
+.dept-empty{padding:.6rem 1rem .8rem;font-size:.78rem;color:var(--muted);font-style:italic}
+.empty-grid{width:100%;text-align:center;padding:3.5rem 1rem;color:var(--muted);font-size:.88rem}
+
+/* ─── MODAIS ─── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);
+  z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.overlay.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;
+  padding:1.6rem;width:100%;max-width:400px;animation:pop .2s ease}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700}
+.close-btn{background:none;border:none;color:var(--muted);cursor:pointer;width:26px;height:26px;
+  border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.close-btn:hover{color:var(--text);background:var(--border)}
+.fg{margin-bottom:.9rem}
+label{display:block;font-size:.78rem;color:var(--muted2);margin-bottom:.3rem;font-weight:500}
+input[type=text],input[type=email],input[type=password],select{
+  width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:8px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;
+  padding:.55rem .8rem;outline:none;transition:border-color .18s,box-shadow .18s;
+  appearance:none;-webkit-appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236b7696' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .75rem center;padding-right:2rem}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,138,255,.12)}
+input::placeholder{color:var(--muted)}
+.modal-ft{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.3rem}
+.err-msg{font-size:.78rem;color:var(--red);margin-top:.4rem;display:none}
+.err-msg.show{display:block}
+
+/* login card centralizado */
+.login-card{max-width:360px}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:1.4rem;right:1.4rem;z-index:400;
+  background:var(--surface);border:1px solid var(--border2);border-radius:10px;
+  padding:.65rem 1rem;font-size:.83rem;display:flex;align-items:center;gap:.45rem;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);animation:slideUp .22s ease;pointer-events:none}
+@keyframes slideUp{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ─── SEÇÃO ADMIN: gerenciar deptos ─── */
+.admin-section{margin-bottom:1.25rem;padding:1rem;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;display:none}
+.admin-section.show{display:block}
+.admin-section h3{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;
+  margin-bottom:.75rem;color:var(--accent)}
+.dept-tag-list{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.75rem}
+.dept-tag{background:rgba(79,138,255,.1);border:1px solid rgba(79,138,255,.2);
+  border-radius:6px;padding:.2rem .6rem;font-size:.76rem;color:var(--accent)}
+.add-dept-row{display:flex;gap:.5rem}
+.add-dept-row input{flex:1}
+
+@media(max-width:600px){
+  .dept-card{width:100%;flex:0 0 100%}
+  #search{width:140px}
+  .topbar{padding:0 1rem}
+  .page{padding:1rem}
+}
+</style>
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">📞</div>
+    <h1>Bellfone <span>ramais Internos</span></h1>
+  </div>
+  <div class="topbar-right">
+    <div id="admin-bar">
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <strong>Admin</strong>
+      <button class="btn btn-ghost" onclick="logout()" style="font-size:.75rem;padding:.2rem .5rem;margin-left:.25rem">Sair</button>
+    </div>
+    <div class="search-wrap">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input id="search" type="text" placeholder="Buscar…"/>
+    </div>
+    <button class="btn btn-outline" id="btn-login" onclick="abrirLogin()">
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      Admin
+    </button>
+  </div>
+</div>
+
+<!-- PAGE -->
+<div class="page">
+  <!-- Painel admin: gerenciar departamentos -->
+  <div class="admin-section" id="admin-section">
+    <h3>⚙️ Gerenciar Departamentos</h3>
+    <div class="dept-tag-list" id="dept-tags"></div>
+    <div class="add-dept-row">
+      <input type="text" id="new-dept-input" placeholder="Novo departamento…"/>
+      <button class="btn btn-primary" onclick="adicionarDepto()">Adicionar</button>
+    </div>
+    <div class="err-msg" id="dept-err"></div>
+  </div>
+
+  <div class="stats-row" id="stats"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- MODAL LOGIN -->
+<div class="overlay" id="overlay-login" onclick="fecharSeOverlay(event,'overlay-login')">
+  <div class="modal login-card">
+    <div class="modal-hd">
+      <span class="modal-title">Acesso Admin</span>
+      <button class="close-btn" onclick="fechar('overlay-login')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="fg"><label>Usuário</label><input type="text" id="l-user" autocomplete="username"/></div>
+    <div class="fg"><label>Senha</label><input type="password" id="l-pass" autocomplete="current-password"/></div>
+    <div class="err-msg" id="login-err"></div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="fechar('overlay-login')">Cancelar</button>
+      <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONTATO (add/edit) -->
+<div class="overlay" id="overlay-contato" onclick="fecharSeOverlay(event,'overlay-contato')">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-title" id="modal-contato-title">Novo Ramal</span>
+      <button class="close-btn" onclick="fechar('overlay-contato')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <input type="hidden" id="c-id"/>
+    <div class="fg">
+      <label>Departamento *</label>
+      <select id="c-depto"></select>
+    </div>
+    <div class="fg"><label>Ramal *</label><input type="text" id="c-ramal" placeholder="ex: 1042"/></div>
+    <div class="fg"><label>Nome *</label><input type="text" id="c-nome" placeholder="Nome completo"/></div>
+    <div class="fg"><label>E-mail</label><input type="email" id="c-email" placeholder="email@empresa.com.br"/></div>
+    <div class="err-msg" id="contato-err"></div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="fechar('overlay-contato')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarContato()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var isAdmin = false;
+var contatos = [];
+var departamentos = [];
+var filtro = '';
+
+// ── INIT ──────────────────────────────────────────────────────
+async function init() {
+  await Promise.all([carregarConfig(), verificarSessao()]);
+  await carregarContatos();
+}
+
+async function verificarSessao() {
+  try {
+    var r = await fetch('/api/session');
+    var d = await r.json();
+    setAdmin(d.admin);
+  } catch(e) { setAdmin(false); }
+}
+
+async function carregarConfig() {
+  try {
+    var r = await fetch('/api/config');
+    var d = await r.json();
+    departamentos = d.departamentos || [];
+  } catch(e) {}
+}
+
+async function carregarContatos() {
+  try {
+    var r = await fetch('/api/contatos');
+    contatos = await r.json();
+    renderStats();
+    renderGrid();
+  } catch(e) {
+    toast('Nao foi possivel conectar ao servidor','red');
+  }
+}
+
+// ── ADMIN STATE ───────────────────────────────────────────────
+function setAdmin(val) {
+  isAdmin = val;
+  document.getElementById('admin-bar').classList.toggle('show', val);
+  document.getElementById('btn-login').style.display = val ? 'none' : '';
+  document.getElementById('admin-section').classList.toggle('show', val);
+  document.body.classList.toggle('is-admin', val);
+  if (val) renderDeptoTags();
+}
+
+// ── LOGIN / LOGOUT ────────────────────────────────────────────
+function abrirLogin() {
+  document.getElementById('l-user').value = '';
+  document.getElementById('l-pass').value = '';
+  mostrarErro('login-err','');
+  abrir('overlay-login');
+  setTimeout(function(){ document.getElementById('l-user').focus(); }, 120);
+}
+
+async function fazerLogin() {
+  var u = document.getElementById('l-user').value.trim();
+  var p = document.getElementById('l-pass').value;
+  if (!u || !p) { mostrarErro('login-err','Preencha usuario e senha'); return; }
+  try {
+    var r = await fetch('/api/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ usuario: u, senha: p })
+    });
+    if (r.ok) {
+      fechar('overlay-login');
+      setAdmin(true);
+      renderGrid();
+      toast('Bem-vindo, Admin!','green');
+    } else {
+      var d = await r.json();
+      mostrarErro('login-err', d.erro || 'Credenciais invalidas');
+    }
+  } catch(e) { mostrarErro('login-err','Erro de conexao'); }
+}
+
+async function logout() {
+  await fetch('/api/logout', { method:'POST' });
+  setAdmin(false);
+  renderGrid();
+  toast('Sessao encerrada');
+}
+
+// ── STATS ─────────────────────────────────────────────────────
+function renderStats() {
+  var depAtivos = new Set(contatos.map(function(c){ return c.depto; })).size;
+  document.getElementById('stats').innerHTML =
+    '<div class="stat">Total: <strong>' + contatos.length + ' ramais</strong></div>' +
+    '<div class="stat">Departamentos: <strong>' + depAtivos + ' ativos</strong></div>';
+}
+
+// ── GRID POR DEPARTAMENTO ─────────────────────────────────────
+function renderGrid() {
+  var grid = document.getElementById('grid');
+  var q = filtro.toLowerCase();
+
+  // filtra contatos
+  var lista = q ? contatos.filter(function(c){
+    return c.depto.toLowerCase().includes(q) ||
+           c.ramal.includes(q) ||
+           c.nome.toLowerCase().includes(q) ||
+           (c.email||'').toLowerCase().includes(q);
+  }) : contatos;
+
+  // agrupa por depto mantendo ordem de departamentos
+  var grupos = {};
+  departamentos.forEach(function(d){ grupos[d] = []; });
+  lista.forEach(function(c){
+    if (!grupos[c.depto]) grupos[c.depto] = [];
+    grupos[c.depto].push(c);
+  });
+
+  // deptos com resultados (quando filtrando, inclui só os que têm)
+  var deptsVisiveis = q
+    ? departamentos.filter(function(d){ return grupos[d] && grupos[d].length > 0; })
+    : departamentos;
+
+  if (!deptsVisiveis.length) {
+    grid.innerHTML = '<div class="empty-grid">Nenhum resultado encontrado.</div>';
+    return;
+  }
+
+  grid.innerHTML = deptsVisiveis.map(function(dept) {
+    var pessoas = grupos[dept] || [];
+    var adminActions = isAdmin
+      ? '<button class="add-to-dept" onclick="abrirModalContato(null,\'' + esc(dept) + '\')" title="Adicionar ramal">' +
+          '<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+        '</button>'
+      : '';
+
+    var linhas = pessoas.length === 0
+      ? '<div class="dept-empty">Nenhum ramal cadastrado</div>'
+      : pessoas.map(function(c) {
+          var temEmail = c.email && c.email.trim();
+          var adminBtns = isAdmin
+            ? '<div class="ramal-actions show-admin">' +
+                '<button class="ibt" onclick="abrirModalContato(\'' + esc(c.id) + '\')" title="Editar">' +
+                  '<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' +
+                '</button>' +
+                '<button class="ibt del" onclick="excluirContato(\'' + esc(c.id) + '\',\'' + esc(c.nome) + '\')" title="Excluir">' +
+                  '<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>' +
+                '</button>' +
+              '</div>'
+            : '';
+
+          return '<div class="ramal-item' + (temEmail ? ' has-email' : '') + '">' +
+            adminBtns +
+            '<div class="ramal-top">' +
+              '<span class="ramal-num">' + esc(c.ramal) + '</span>' +
+              '<span class="ramal-sep">·</span>' +
+              '<button class="name-btn" onclick="toggleEmail(this)">' +
+                '<span class="nbtext">' + esc(c.nome) + '</span>' +
+                (temEmail ? '<svg class="chev" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>' : '') +
+              '</button>' +
+            '</div>' +
+            (temEmail
+              ? '<div class="email-wrap"><a class="email-link" href="mailto:' + esc(c.email) + '">' +
+                  '<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>' +
+                  esc(c.email) + '</a></div>'
+              : '') +
+          '</div>';
+        }).join('');
+
+    return '<div class="dept-card">' +
+      '<div class="dept-header">' +
+        '<span class="dept-name">' + esc(dept) + '</span>' +
+        '<div style="display:flex;align-items:center;gap:.4rem">' +
+          '<span class="dept-count">' + pessoas.length + '</span>' +
+          adminActions +
+        '</div>' +
+      '</div>' +
+      '<div class="dept-body">' + linhas + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function toggleEmail(btn) {
+  if (!btn.querySelector('.chev')) return;
+  var wrap = btn.parentElement.nextElementSibling;
+  if (!wrap || !wrap.classList.contains('email-wrap')) return;
+  var open = wrap.classList.toggle('visible');
+  btn.classList.toggle('open', open);
+}
+
+// ── MODAL CONTATO ─────────────────────────────────────────────
+function preencherSelectDeptos(selecionado) {
+  var sel = document.getElementById('c-depto');
+  sel.innerHTML = departamentos.map(function(d){
+    return '<option value="' + esc(d) + '"' + (d === selecionado ? ' selected' : '') + '>' + esc(d) + '</option>';
+  }).join('');
+}
+
+function abrirModalContato(id, deptoPadrao) {
+  var contato = id ? contatos.find(function(c){ return c.id === id; }) : null;
+  document.getElementById('modal-contato-title').textContent = contato ? 'Editar Ramal' : 'Novo Ramal';
+  document.getElementById('c-id').value    = contato ? contato.id    : '';
+  document.getElementById('c-ramal').value = contato ? contato.ramal : '';
+  document.getElementById('c-nome').value  = contato ? contato.nome  : '';
+  document.getElementById('c-email').value = contato ? (contato.email||'') : '';
+  preencherSelectDeptos(contato ? contato.depto : (deptoPadrao || departamentos[0]));
+  mostrarErro('contato-err','');
+  abrir('overlay-contato');
+  setTimeout(function(){ document.getElementById('c-ramal').focus(); }, 120);
+}
+
+async function salvarContato() {
+  var id    = document.getElementById('c-id').value;
+  var depto = document.getElementById('c-depto').value;
+  var ramal = document.getElementById('c-ramal').value.trim();
+  var nome  = document.getElementById('c-nome').value.trim();
+  var email = document.getElementById('c-email').value.trim();
+
+  if (!ramal || !nome || !depto) {
+    mostrarErro('contato-err','Preencha departamento, ramal e nome'); return;
+  }
+
+  var body = { depto: depto, ramal: ramal, nome: nome, email: email };
+  var endpoint = id ? '/api/contatos/' + id : '/api/contatos';
+  var method   = id ? 'PUT' : 'POST';
+
+  try {
+    var r = await fetch(endpoint, {
+      method: method, headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    var d = await r.json();
+    if (!r.ok) { mostrarErro('contato-err', d.erro || 'Erro ao salvar'); return; }
+    fechar('overlay-contato');
+    await carregarContatos();
+    toast(id ? 'Ramal atualizado!' : 'Ramal adicionado!', 'green');
+  } catch(e) { mostrarErro('contato-err','Erro de conexao'); }
+}
+
+async function excluirContato(id, nome) {
+  if (!confirm('Excluir "' + nome + '"?')) return;
+  try {
+    var r = await fetch('/api/contatos/' + id, { method:'DELETE' });
+    if (r.ok) { await carregarContatos(); toast('Ramal removido'); }
+    else toast('Erro ao excluir','red');
+  } catch(e) { toast('Erro de conexao','red'); }
+}
+
+// ── DEPARTAMENTOS (admin) ─────────────────────────────────────
+function renderDeptoTags() {
+  document.getElementById('dept-tags').innerHTML = departamentos.map(function(d){
+    return '<span class="dept-tag">' + esc(d) + '</span>';
+  }).join('');
+}
+
+async function adicionarDepto() {
+  var val = document.getElementById('new-dept-input').value.trim();
+  if (!val) { mostrarErro('dept-err','Digite o nome do departamento'); return; }
+  try {
+    var r = await fetch('/api/departamentos', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ nome: val })
+    });
+    var d = await r.json();
+    if (!r.ok) { mostrarErro('dept-err', d.erro || 'Erro'); return; }
+    departamentos = d.departamentos;
+    document.getElementById('new-dept-input').value = '';
+    mostrarErro('dept-err','');
+    renderDeptoTags();
+    renderGrid();
+    toast('Departamento adicionado!','green');
+  } catch(e) { mostrarErro('dept-err','Erro de conexao'); }
+}
+
+// ── BUSCA ─────────────────────────────────────────────────────
+document.getElementById('search').addEventListener('input', function(){
+  filtro = this.value;
+  renderGrid();
+});
+
+// ── HELPERS ───────────────────────────────────────────────────
+function esc(s) {
+  return String(s||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function abrir(id){ document.getElementById(id).classList.add('show'); }
+function fechar(id){ document.getElementById(id).classList.remove('show'); }
+function fecharSeOverlay(e, id){ if(e.target.id === id) fechar(id); }
+function mostrarErro(id, msg) {
+  var el = document.getElementById(id);
+  el.textContent = msg; el.classList.toggle('show', !!msg);
+}
+function toast(msg, color) {
+  color = color || 'default';
+  var el = document.createElement('div');
+  el.className = 'toast';
+  var colors = { green:'rgba(52,211,153,.4)', red:'rgba(248,113,113,.4)', yellow:'rgba(251,191,36,.4)' };
+  if (colors[color]) el.style.borderColor = colors[color];
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 3000);
+}
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') {
+    fechar('overlay-login'); fechar('overlay-contato');
+  }
+  if (e.key === 'Enter' && document.getElementById('overlay-login').classList.contains('show')) fazerLogin();
+  if (e.key === 'Enter' && document.getElementById('overlay-contato').classList.contains('show')) salvarContato();
+});
+
+init();
+</script>
+</body>
+</html>

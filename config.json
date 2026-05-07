@@ -1,0 +1,17 @@
+{
+  "admin": {
+    "usuario": "admin",
+    "senha": "admin123"
+  },
+  "departamentos": [
+    "Curitiba",
+    "Comercial",
+    "TI",
+    "Marketing",
+    "Logística",
+    "Diretoria",
+    "Zona Sul",
+    "Zona Oeste",
+    "RH"
+  ]
+}
