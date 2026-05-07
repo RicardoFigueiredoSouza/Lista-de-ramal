@@ -1,0 +1,892 @@
+/* ============================================================
+   RESET & VARIÁVEIS
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg:      #0b0d15;
+  --surf:    #111622;
+  --card:    #161c2a;
+  --card2:   #1b2236;
+  --b1:      #1f2640;
+  --b2:      #28325a;
+
+  --ac:      #4f8aff;
+  --ac2:     #a78bfa;
+  --green:   #34d399;
+  --red:     #f87171;
+  --yellow:  #fbbf24;
+
+  --txt:     #dde4f8;
+  --mu:      #5d6a8a;
+  --mu2:     #8892b0;
+}
+
+body {
+  background:  var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  color:       var(--txt);
+  min-height:  100vh;
+}
+
+
+/* ============================================================
+   TOPBAR
+   ============================================================ */
+
+.topbar {
+  background:    var(--surf);
+  border-bottom: 1px solid var(--b1);
+  height:        62px;
+  padding:       0 1.75rem;
+  position:      sticky;
+  top:           0;
+  z-index:       50;
+  display:       grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items:   center;
+  gap:           1rem;
+}
+
+/* -- Marca -------------------------------------------------- */
+
+.brand {
+  display:     flex;
+  align-items: center;
+  gap:         .65rem;
+}
+
+.brand-icon {
+  width:           36px;
+  height:          36px;
+  border-radius:   10px;
+  flex-shrink:     0;
+  background:      linear-gradient(135deg, var(--ac), var(--ac2));
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  font-size:       1.1rem;
+}
+
+.brand-text h1 {
+  font-family:    'Syne', sans-serif;
+  font-size:      1.5rem;
+  font-weight:    900px;
+  letter-spacing: -.2px;
+  line-height:    1.1;
+}
+
+.brand-text h1 span {
+  color: var(--ac);
+}
+
+.brand-text p {
+  font-size:  1.25rem;
+  color:      var(--mu2);
+  margin-top: .1rem;
+}
+
+/* -- Busca central ------------------------------------------ */
+
+.search-center {
+  display:         flex;
+  justify-content: center;
+}
+
+.search-wrap {
+  position:  relative;
+  width:     100%;
+  max-width: 340px;
+}
+
+.search-wrap svg {
+  position:        absolute;
+  left:            .8rem;
+  top:             50%;
+  transform:       translateY(-50%);
+  color:           var(--mu);
+  pointer-events:  none;
+}
+
+#search {
+  width:        600px;
+  background:   var(--bg);
+  border:       1px solid var(--b1);
+  border-radius: 10px;
+  color:        var(--txt);
+  font-family:  'DM Sans', sans-serif;
+  font-size:    .88rem;
+  padding:      .52rem 1rem .52rem 2.3rem;
+  outline:      none;
+  transition:   border-color .2s, box-shadow .2s;
+}
+
+#search::placeholder {
+  color: var(--mu);
+}
+
+#search:focus {
+  border-color: var(--ac);
+  box-shadow:   0 0 0 3px rgba(79, 138, 255, .12);
+}
+
+/* -- Direita (ações) ---------------------------------------- */
+
+.topbar-right {
+  display:         flex;
+  align-items:     center;
+  justify-content: flex-end;
+  gap:             .6rem;
+}
+
+.admin-pill {
+  display:       none;
+  align-items:   center;
+  gap:           .5rem;
+  background:    rgba(79, 138, 255, .1);
+  border:        1px solid rgba(79, 138, 255, .2);
+  border-radius: 20px;
+  padding:       .3rem .75rem;
+  font-size:     .78rem;
+  color:         var(--ac);
+}
+
+.admin-pill.show {
+  display: flex;
+}
+
+.admin-pill strong {
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   BOTÕES
+   ============================================================ */
+
+.btn {
+  display:      inline-flex;
+  align-items:  center;
+  gap:          .35rem;
+  padding:      .46rem .9rem;
+  border-radius: 8px;
+  font-family:  'DM Sans', sans-serif;
+  font-size:    .82rem;
+  font-weight:  500;
+  cursor:       pointer;
+  border:       none;
+  transition:   all .18s;
+  white-space:  nowrap;
+  line-height:  1;
+}
+
+.btn-primary             { background: var(--ac);  color: #fff; }
+.btn-primary:hover       { background: #6b9fff; }
+
+.btn-outline             { background: transparent; color: var(--mu2); border: 1px solid var(--b2); }
+.btn-outline:hover       { color: var(--txt); border-color: var(--ac); }
+
+.btn-ghost               { background: transparent; color: var(--mu); border: none; padding: .3rem .5rem; font-size: .75rem; }
+.btn-ghost:hover         { color: var(--red); }
+
+.btn-danger              { background: rgba(248, 113, 113, .08); color: var(--red); border: 1px solid rgba(248, 113, 113, .2); }
+.btn-danger:hover        { background: rgba(248, 113, 113, .16); }
+
+.btn-ti               { background: rgba(167, 139, 250, .12); color: var(--ac2); border: 1px solid rgba(167, 139, 250, .25); text-decoration: none; }
+.btn-ti:hover         { background: rgba(167, 139, 250, .22); border-color: var(--ac2); }
+
+.btn-sm  { padding: .32rem .65rem; font-size: .76rem; }
+.btn-xs  { padding: .22rem .5rem;  font-size: .72rem; }
+
+.btn:disabled {
+  opacity: .45;
+  cursor:  not-allowed;
+}
+
+
+/* ============================================================
+   PAGE (container principal)
+   ============================================================ */
+
+.page {
+  padding:   1.75rem 1.75rem 3rem;
+  max-width: 1500px;
+  margin:    0 auto;
+}
+
+/* -- Stats -------------------------------------------------- */
+
+.stats-row {
+  display:     flex;
+  gap:         .6rem;
+  margin-bottom: 1.5rem;
+  flex-wrap:   wrap;
+  align-items: center;
+}
+
+.stat {
+  background:    var(--surf);
+  border:        1px solid var(--b1);
+  border-radius: 8px;
+  padding:       .4rem .85rem;
+  font-size:     .78rem;
+  color:         var(--mu2);
+}
+
+.stat strong {
+  color:       var(--txt);
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   PAINEL ADMIN
+   ============================================================ */
+
+.admin-panel {
+  display:       none;
+  background:    var(--card);
+  border:        1px solid var(--b1);
+  border-radius: 14px;
+  margin-bottom: 1.5rem;
+  overflow:      hidden;
+}
+
+.admin-panel.show {
+  display: block;
+}
+
+/* -- Tabs --------------------------------------------------- */
+
+.panel-tabs {
+  display:       flex;
+  border-bottom: 1px solid var(--b1);
+}
+
+.ptab {
+  padding:       .65rem 1.2rem;
+  font-size:     .8rem;
+  font-weight:   500;
+  cursor:        pointer;
+  color:         var(--mu2);
+  border-bottom: 2px solid transparent;
+  border-top:    none;
+  border-left:   none;
+  border-right:  none;
+  background:    none;
+  font-family:   'DM Sans', sans-serif;
+  transition:    all .18s;
+}
+
+.ptab:hover  { color: var(--txt); }
+.ptab.active { color: var(--ac); border-bottom-color: var(--ac); }
+
+/* -- Corpo -------------------------------------------------- */
+
+.panel-body {
+  padding: 1.1rem 1.25rem;
+}
+
+.panel-section       { display: none; }
+.panel-section.show  { display: block; }
+
+/* -- Lista de departamentos --------------------------------- */
+
+.dept-manager {
+  display:        flex;
+  flex-direction: column;
+  gap:            .75rem;
+}
+
+.dept-list-admin {
+  display:        flex;
+  flex-direction: column;
+  gap:            .35rem;
+  max-height:     220px;
+  overflow-y:     auto;
+}
+
+.dept-row-admin {
+  display:       flex;
+  align-items:   center;
+  gap:           .5rem;
+  padding:       .45rem .65rem;
+  border-radius: 8px;
+  background:    var(--card2);
+  border:        1px solid var(--b1);
+}
+
+.dept-row-admin .dept-label {
+  flex:      1;
+  font-size: .85rem;
+}
+
+.dept-row-admin .dept-count-sm {
+  font-size:     .72rem;
+  color:         var(--mu);
+  background:    var(--b1);
+  border-radius: 10px;
+  padding:       .1rem .45rem;
+}
+
+.dept-actions {
+  display:     flex;
+  gap:         .25rem;
+  margin-left: auto;
+}
+
+/* -- Edição inline de departamento -------------------------- */
+
+.dept-inline-edit {
+  display:     none;
+  align-items: center;
+  gap:         .4rem;
+  width:       100%;
+}
+
+.dept-inline-edit input {
+  flex:      1;
+  font-size: .82rem;
+  padding:   .3rem .55rem;
+}
+
+.dept-row-admin.editing .dept-label,
+.dept-row-admin.editing .dept-count-sm,
+.dept-row-admin.editing .dept-actions {
+  display: none;
+}
+
+.dept-row-admin.editing .dept-inline-edit {
+  display: flex;
+}
+
+/* -- Linha adicionar depto ---------------------------------- */
+
+.dept-edit-row {
+  display:    flex;
+  gap:        .5rem;
+  margin-top: .5rem;
+}
+
+.dept-edit-row input {
+  flex: 1;
+}
+
+/* -- Formulário de senha ------------------------------------ */
+
+.senha-form {
+  display:        flex;
+  flex-direction: column;
+  gap:            .75rem;
+  max-width:      320px;
+}
+
+
+/* ============================================================
+   GRID DE CARDS
+   ============================================================ */
+
+.grid {
+  display:     flex;
+  flex-wrap:   wrap;
+  gap:         1rem;
+  align-items: flex-start;
+}
+
+.grid-empty {
+  width:      100%;
+  text-align: center;
+  padding:    3.5rem 1rem;
+  color:      var(--mu);
+  font-size:  .88rem;
+}
+
+
+/* ============================================================
+   CARD DE DEPARTAMENTO
+   ============================================================ */
+
+.dept-card {
+  background:    var(--card);
+  border:        1px solid var(--b1);
+  border-radius: 14px;
+  width:         250px;
+  flex:          0 0 250px;
+  overflow:      hidden;
+  position:      relative;
+  transition:    border-color .22s, box-shadow .22s;
+}
+
+.dept-card::before {
+  content:    '';
+  position:   absolute;
+  top:        0;
+  left:       0;
+  right:      0;
+  height:     2px;
+  background: linear-gradient(90deg, var(--ac), var(--ac2));
+  opacity:    0;
+  transition: opacity .22s;
+}
+
+.dept-card:hover {
+  border-color: rgba(79, 138, 255, .35);
+  box-shadow:   0 6px 28px rgba(0, 0, 0, .3);
+}
+
+.dept-card:hover::before {
+  opacity: 1;
+}
+
+/* -- Cabeçalho do card -------------------------------------- */
+
+.dept-header {
+  padding:         .8rem 1rem .75rem;
+  border-bottom:   1px solid var(--b1);
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  gap:             .4rem;
+}
+
+.dept-header-left {
+  display:     flex;
+  align-items: center;
+  gap:         .5rem;
+  min-width:   0;
+}
+
+.dept-name {
+  font-family:    'Syne', sans-serif;
+  font-size:      .78rem;
+  font-weight:    700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color:          var(--ac);
+  white-space:    nowrap;
+  overflow:       hidden;
+  text-overflow:  ellipsis;
+}
+
+.dept-count {
+  background:    rgba(79, 138, 255, .12);
+  border:        1px solid rgba(79, 138, 255, .2);
+  border-radius: 20px;
+  padding:       .1rem .4rem;
+  font-size:     .66rem;
+  color:         var(--ac);
+  font-weight:   600;
+  flex-shrink:   0;
+}
+
+/* -- Botão adicionar ramal no card (admin) ------------------ */
+
+.add-dept-btn {
+  width:           22px;
+  height:          22px;
+  border-radius:   6px;
+  border:          1px solid var(--b2);
+  background:      transparent;
+  color:           var(--mu);
+  cursor:          pointer;
+  display:         none;
+  align-items:     center;
+  justify-content: center;
+  flex-shrink:     0;
+  transition:      all .15s;
+}
+
+.add-dept-btn:hover {
+  color:        var(--ac);
+  border-color: var(--ac);
+}
+
+.is-admin .add-dept-btn {
+  display: flex;
+}
+
+/* -- Corpo do card ------------------------------------------ */
+
+.dept-body {
+  padding: .35rem 0;
+}
+
+.dept-empty {
+  padding:    .6rem 1rem .75rem;
+  font-size:  .77rem;
+  color:      var(--mu);
+  font-style: italic;
+}
+
+
+/* ============================================================
+   ITEM DE RAMAL
+   ============================================================ */
+
+.ri {
+  padding:    .55rem 1rem;
+  position:   relative;
+  transition: background .15s;
+}
+
+.ri:hover {
+  background: var(--card2);
+}
+
+.ri-top {
+  display:     flex;
+  align-items: center;
+  gap:         .5rem;
+}
+
+.ri-num {
+  font-family:    'Syne', sans-serif;
+  font-size:      1rem;
+  font-weight:    700;
+  letter-spacing: 1px;
+  color:          var(--green);
+  flex-shrink:    0;
+  min-width:      44px;
+}
+
+.ri-div {
+  width:      1px;
+  height:     14px;
+  background: var(--b2);
+  flex-shrink: 0;
+}
+
+.ri-nome-wrap {
+  flex:      1;
+  min-width: 0;
+}
+
+/* -- Botão de nome (revela email) --------------------------- */
+
+.name-btn {
+  background:  none;
+  border:      none;
+  padding:     0;
+  font-family: 'DM Sans', sans-serif;
+  font-size:   .86rem;
+  font-weight: 500;
+  color:       var(--txt);
+  cursor:      pointer;
+  text-align:  left;
+  width:       100%;
+  display:     flex;
+  align-items: center;
+  gap:         .25rem;
+  transition:  color .15s;
+}
+
+.name-btn:hover {
+  color: var(--ac2);
+}
+
+.name-btn.no-email {
+  cursor:         default;
+  pointer-events: none;
+}
+
+.name-btn.no-email:hover {
+  color: var(--txt);
+}
+
+.nb-txt {
+  flex:          1;
+  overflow:      hidden;
+  text-overflow: ellipsis;
+  white-space:   nowrap;
+  display:       block;
+  max-width:     100%;
+}
+
+.chev {
+  flex-shrink: 0;
+  color:       var(--mu);
+  transition:  transform .22s;
+}
+
+.name-btn.open .chev {
+  transform: rotate(180deg);
+}
+
+/* -- Email (oculto por padrão) ------------------------------ */
+
+.email-wrap {
+  max-height: 0;
+  overflow:   hidden;
+  opacity:    0;
+  transition: max-height .25s ease, opacity .2s ease, margin .2s;
+}
+
+.email-wrap.open {
+  max-height: 50px;
+  opacity:    1;
+  margin-top: .35rem;
+}
+
+.email-link {
+  display:     inline-flex;
+  align-items: center;
+  gap:         .3rem;
+  font-size:   .74rem;
+  color:       var(--ac2);
+  text-decoration: none;
+  transition:  color .15s;
+  word-break:  break-all;
+}
+
+.email-link:hover {
+  color:            var(--ac);
+  text-decoration:  underline;
+}
+
+/* -- Ações admin por ramal ---------------------------------- */
+
+.ri-actions {
+  position:      absolute;
+  right:         .55rem;
+  top:           50%;
+  transform:     translateY(-50%);
+  display:       none;
+  gap:           .25rem;
+  background:    var(--card2);
+  border-radius: 6px;
+  padding:       .15rem;
+  border:        1px solid var(--b1);
+}
+
+.ri:hover .ri-actions.adm {
+  display: flex;
+}
+
+.ibt {
+  width:           22px;
+  height:          22px;
+  border-radius:   5px;
+  border:          none;
+  background:      transparent;
+  color:           var(--mu);
+  cursor:          pointer;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  transition:      all .15s;
+}
+
+.ibt:hover     { color: var(--txt); background: var(--b1); }
+.ibt.del:hover { color: var(--red); }
+
+
+/* ============================================================
+   MODAIS
+   ============================================================ */
+
+.overlay {
+  position:        fixed;
+  inset:           0;
+  background:      rgba(0, 0, 0, .7);
+  backdrop-filter: blur(5px);
+  z-index:         200;
+  display:         none;
+  align-items:     center;
+  justify-content: center;
+  padding:         1rem;
+}
+
+.overlay.show {
+  display: flex;
+}
+
+.modal {
+  background:    var(--surf);
+  border:        1px solid var(--b2);
+  border-radius: 16px;
+  padding:       1.6rem;
+  width:         100%;
+  max-width:     400px;
+  animation:     mpop .2s ease;
+}
+
+@keyframes mpop {
+  from { transform: scale(.95); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+.modal-hd {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  margin-bottom:   1.2rem;
+}
+
+.modal-title {
+  font-family: 'Syne', sans-serif;
+  font-size:   1.05rem;
+  font-weight: 700;
+}
+
+.x-btn {
+  background:      none;
+  border:          none;
+  color:           var(--mu);
+  cursor:          pointer;
+  width:           26px;
+  height:          26px;
+  border-radius:   6px;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  transition:      all .15s;
+}
+
+.x-btn:hover {
+  color:      var(--txt);
+  background: var(--b1);
+}
+
+/* -- Campos de formulário ----------------------------------- */
+
+.fg {
+  margin-bottom: .85rem;
+}
+
+label {
+  display:       block;
+  font-size:     .77rem;
+  color:         var(--mu2);
+  margin-bottom: .3rem;
+  font-weight:   500;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+select {
+  width:         100%;
+  background:    var(--bg);
+  border:        1px solid var(--b2);
+  border-radius: 8px;
+  color:         var(--txt);
+  font-family:   'DM Sans', sans-serif;
+  font-size:     .88rem;
+  padding:       .55rem .8rem;
+  outline:       none;
+  transition:    border-color .18s, box-shadow .18s;
+  -webkit-appearance: none;
+  appearance:    none;
+}
+
+select {
+  background-image:    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236b7696' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:   no-repeat;
+  background-position: right .75rem center;
+  padding-right:       2rem;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--ac);
+  box-shadow:   0 0 0 3px rgba(79, 138, 255, .12);
+}
+
+input::placeholder {
+  color: var(--mu);
+}
+
+.modal-ft {
+  display:         flex;
+  justify-content: flex-end;
+  gap:             .6rem;
+  margin-top:      1.2rem;
+}
+
+.errmsg {
+  font-size:  .77rem;
+  color:      var(--red);
+  margin-top: .35rem;
+  display:    none;
+}
+
+.errmsg.show {
+  display: block;
+}
+
+
+/* ============================================================
+   TOAST (notificação)
+   ============================================================ */
+
+.toast {
+  position:      fixed;
+  bottom:        1.4rem;
+  right:         1.4rem;
+  z-index:       400;
+  background:    var(--surf);
+  border:        1px solid var(--b2);
+  border-radius: 10px;
+  padding:       .6rem 1rem;
+  font-size:     .82rem;
+  display:       flex;
+  align-items:   center;
+  gap:           .4rem;
+  box-shadow:    0 8px 24px rgba(0, 0, 0, .45);
+  animation:     tup .22s ease;
+  pointer-events: none;
+  max-width:     320px;
+}
+
+@keyframes tup {
+  from { transform: translateY(8px); opacity: 0; }
+  to   { transform: translateY(0);   opacity: 1; }
+}
+
+
+/* ============================================================
+   SCROLLBAR CUSTOMIZADA
+   ============================================================ */
+
+::-webkit-scrollbar         { width: 5px; height: 5px; }
+::-webkit-scrollbar-track   { background: transparent; }
+::-webkit-scrollbar-thumb   { background: var(--b2); border-radius: 3px; }
+
+
+/* ============================================================
+   RESPONSIVO
+   ============================================================ */
+
+@media (max-width: 640px) {
+
+  .topbar {
+    grid-template-columns: auto 1fr;
+    grid-template-rows:    auto auto;
+    height:                auto;
+    padding:               .75rem 1rem;
+    gap:                   .6rem;
+  }
+
+  .search-center {
+    grid-column: 1 / -1;
+  }
+
+  .topbar-right {
+    grid-row: 1;
+  }
+
+  .dept-card {
+    width: 100%;
+    flex:  0 0 100%;
+  }
+
+  .page {
+    padding: 1rem 1rem 3rem;
+  }
+
+}

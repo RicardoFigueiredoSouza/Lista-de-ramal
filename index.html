@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BellFone — Ramais Internos</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════
+       TOPBAR
+  ═══════════════════════════════════════════════════════════ -->
+  <header class="topbar">
+
+    <!-- Esquerda: marca -->
+    <div class="brand">
+      <div class="brand-icon">📞</div>
+      <div class="brand-text">
+        <h1>Bell<span>Fone</span></h1>
+        <p>Ramais Internos</p>
+      </div>
+    </div>
+
+    <!-- Centro: busca -->
+    <div class="search-center">
+      <div class="search-wrap">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="search" type="text" placeholder="Buscar por nome, ramal ou departamento…"/>
+      </div>
+    </div>
+
+    <!-- Direita: admin -->
+    <div class="topbar-right">
+      <div class="admin-pill" id="admin-pill">
+        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <strong>Admin</strong>
+        <button class="btn-ghost" onclick="logout()">Sair</button>
+      </div>
+
+      <a class="btn btn-ti btn-sm" id="btn-ti" href="#" target="_blank" rel="noopener" style="display:none">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        TI
+      </a>
+
+      <button class="btn btn-outline btn-sm" id="btn-login" onclick="abrirLogin()">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Entrar
+      </button>
+    </div>
+
+  </header>
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       CONTEÚDO PRINCIPAL
+  ═══════════════════════════════════════════════════════════ -->
+  <main class="page">
+
+    <!-- Painel de administração (visível só para admin) -->
+    <div class="admin-panel" id="admin-panel">
+
+      <div class="panel-tabs">
+        <button class="ptab active" onclick="abaPanel(this, 'pab-deptos')">🏢 Departamentos</button>
+        <button class="ptab"        onclick="abaPanel(this, 'pab-ti')">🖥️ Botão TI</button>
+        <button class="ptab"        onclick="abaPanel(this, 'pab-senha')">🔒 Alterar Senha</button>
+      </div>
+
+      <div class="panel-body">
+
+        <!-- Aba: departamentos -->
+        <div class="panel-section show" id="pab-deptos">
+          <div class="dept-manager">
+            <div class="dept-list-admin" id="dept-list-admin"></div>
+
+            <div class="dept-edit-row">
+              <input type="text" id="new-dept-inp" placeholder="Nome do novo departamento…"/>
+              <button class="btn btn-primary btn-sm" onclick="adicionarDepto()">+ Adicionar</button>
+            </div>
+
+            <div class="errmsg" id="dept-err"></div>
+          </div>
+        </div>
+
+        <!-- Aba: botão TI -->
+        <div class="panel-section" id="pab-ti">
+          <div class="senha-form">
+            <div class="fg">
+              <label>URL do link externo do botão TI</label>
+              <input type="text" id="ti-url" placeholder="https://suporte.empresa.com.br"/>
+            </div>
+            <p style="font-size:.75rem; color:var(--mu2); margin-top:-.3rem">
+              Deixe em branco para ocultar o botão TI para todos os usuários.
+            </p>
+            <div class="errmsg" id="ti-err"></div>
+            <div>
+              <button class="btn btn-primary btn-sm" onclick="salvarTiLink()">Salvar link</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba: alterar senha -->
+        <div class="panel-section" id="pab-senha">
+          <div class="senha-form">
+            <div class="fg">
+              <label>Senha atual</label>
+              <input type="password" id="s-atual" placeholder="••••••"/>
+            </div>
+            <div class="fg">
+              <label>Nova senha</label>
+              <input type="password" id="s-nova" placeholder="••••••"/>
+            </div>
+            <div class="fg">
+              <label>Confirmar nova senha</label>
+              <input type="password" id="s-conf" placeholder="••••••"/>
+            </div>
+
+            <div class="errmsg" id="senha-err"></div>
+
+            <div>
+              <button class="btn btn-primary btn-sm" onclick="alterarSenha()">Salvar nova senha</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Stats + botão novo ramal -->
+    <div class="stats-row" id="stats-row">
+      <div class="stat" id="stat-total">—</div>
+      <div class="stat" id="stat-deptos">—</div>
+      <div style="flex: 1"></div>
+      <button class="btn btn-primary btn-sm" id="btn-add-ramal" style="display: none" onclick="abrirModalContato(null, null)">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5"  y1="12" x2="19" y2="12"/>
+        </svg>
+        Novo Ramal
+      </button>
+    </div>
+
+    <!-- Grid de cards -->
+    <div class="grid" id="grid"></div>
+
+  </main>
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       MODAL — LOGIN
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="overlay" id="ov-login" onclick="ovClose(event, 'ov-login')">
+    <div class="modal" style="max-width: 340px">
+
+      <div class="modal-hd">
+        <span class="modal-title">Acesso Administrador</span>
+        <button class="x-btn" onclick="fechar('ov-login')">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <line x1="18" y1="6"  x2="6"  y2="18"/>
+            <line x1="6"  y1="6"  x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="fg">
+        <label>Usuário</label>
+        <input type="text" id="l-user" autocomplete="username"/>
+      </div>
+      <div class="fg">
+        <label>Senha</label>
+        <input type="password" id="l-pass" autocomplete="current-password"/>
+      </div>
+
+      <div class="errmsg" id="login-err"></div>
+
+      <div class="modal-ft">
+        <button class="btn btn-outline" onclick="fechar('ov-login')">Cancelar</button>
+        <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       MODAL — CONTATO (add / edit)
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="overlay" id="ov-contato" onclick="ovClose(event, 'ov-contato')">
+    <div class="modal">
+
+      <div class="modal-hd">
+        <span class="modal-title" id="mc-title">Novo Ramal</span>
+        <button class="x-btn" onclick="fechar('ov-contato')">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <line x1="18" y1="6"  x2="6"  y2="18"/>
+            <line x1="6"  y1="6"  x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="c-id"/>
+
+      <div class="fg">
+        <label>Departamento *</label>
+        <select id="c-depto"></select>
+      </div>
+      <div class="fg">
+        <label>Ramal *</label>
+        <input type="text" id="c-ramal" placeholder="ex: 1042" maxlength="10"/>
+      </div>
+      <div class="fg">
+        <label>Nome completo *</label>
+        <input type="text" id="c-nome" placeholder="Nome e sobrenome"/>
+      </div>
+      <div class="fg">
+        <label>E-mail</label>
+        <input type="email" id="c-email" placeholder="email@empresa.com.br"/>
+      </div>
+
+      <div class="errmsg" id="contato-err"></div>
+
+      <div class="modal-ft">
+        <button class="btn btn-outline" onclick="fechar('ov-contato')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarContato()">Salvar</button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- JavaScript separado -->
+  <script src="app.js"></script>
+
+</body>
+</html>
