@@ -107,6 +107,20 @@ const server = http.createServer(async (req, res) => {
     return respond(res, 200, fs.readFileSync(HTML_FILE, 'utf8'), 'text/html; charset=utf-8');
   }
 
+  if (M === 'GET' && pathname === '/style.css') {
+    const cssFile = path.join(__dirname, 'style.css');
+    if (fs.existsSync(cssFile)) {
+      return respond(res, 200, fs.readFileSync(cssFile, 'utf8'), 'text/css; charset=utf-8');
+    }
+  }
+
+  if (M === 'GET' && pathname === '/script.js') {
+    const jsFile = path.join(__dirname, 'script.js');
+    if (fs.existsSync(jsFile)) {
+      return respond(res, 200, fs.readFileSync(jsFile, 'utf8'), 'application/javascript; charset=utf-8');
+    }
+  }
+
   // ── POST /api/login
   if (M === 'POST' && pathname === '/api/login') {
     const { usuario, senha } = await readBody(req).catch(() => ({}));
